@@ -2,298 +2,607 @@
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة تحكم تزكرتي - بسيطة وسريعة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>لوحة تحكم تزكرتي</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          animation: {
+            'fade-in': 'fadeIn 0.3s ease-out',
+            'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+            'scale-in': 'scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            scaleIn: { '0%': { opacity: '0', transform: 'scale(0.95)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
+          }
+        }
+      }
+    };
+  </script>
+  
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- خط القاهرة -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Cairo Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   
-  <!-- Firebase SDK -->
+  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-  <!-- إضافة مكتبة Authentication -->
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
   
   <style>
-    body { font-family: 'Cairo', sans-serif; background: #f8fafc; }
-    @media (prefers-color-scheme: dark) {
-      body { background: #0f172a; color: #e2e8f0; }
-      .bg-white { background-color: #1e293b !important; }
-      .bg-gray-50 { background-color: #1e293b !important; }
-      .text-gray-800 { color: #e2e8f0 !important; }
-      .border-gray-200 { border-color: #334155 !important; }
-      input, select, textarea { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #334155 !important; }
-      input::placeholder { color: #64748b !important; }
+    body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html.theme-transitioning, html.theme-transitioning * {
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
     }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Gradients */
+    .login-bg {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(30, 64, 175, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.10), transparent 45%),
+        #f8fafc;
+    }
+    .dark .login-bg {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.15), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+        #0f172a;
+    }
+    .brand-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 60%, #2563eb 100%); }
+    .dark .brand-gradient { background: linear-gradient(135deg, #172554 0%, #1e40af 60%, #1d4ed8 100%); }
+    
+    /* Form styling */
+    .form-input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+    .dark .form-input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .dark .form-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+    .form-input::placeholder { color: #94a3b8; }
+    
+    .form-label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.35rem; color: #475569; }
+    .dark .form-label { color: #94a3b8; }
+    
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: #1e40af; color: white; font-weight: 700; font-size: 0.875rem;
+      padding: 0.65rem 1.1rem; border-radius: 0.75rem; transition: all 0.2s;
+      border: none; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:hover { background: #1e3a8a; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30, 64, 175, 0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    
+    .btn-accent {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: #f59e0b; color: #1e3a8a; font-weight: 700; font-size: 0.875rem;
+      padding: 0.65rem 1.1rem; border-radius: 0.75rem; transition: all 0.2s;
+      border: none; cursor: pointer; white-space: nowrap;
+    }
+    .btn-accent:hover { background: #d97706; color: white; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3); }
+    
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: transparent; color: #475569; font-weight: 700; font-size: 0.875rem;
+      padding: 0.65rem 1rem; border-radius: 0.75rem; transition: all 0.2s;
+      border: 1.5px solid #e2e8f0; cursor: pointer; white-space: nowrap;
+    }
+    .dark .btn-ghost { color: #cbd5e1; border-color: #334155; }
+    .btn-ghost:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .dark .btn-ghost:hover { background: #1e293b; border-color: #475569; }
+    
+    /* Surface card */
+    .surface {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .dark .surface { background: #1e293b; border-color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    
+    /* Toast */
+    .toast {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.875rem 1rem; border-radius: 0.875rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      font-weight: 600; font-size: 0.875rem;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      min-width: 260px; max-width: 90vw;
+    }
+    .toast-success { background: #10b981; color: white; }
+    .toast-error { background: #ef4444; color: white; }
+    .toast-info { background: #2563eb; color: white; }
+    
+    /* Modal */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; z-index: 1000;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      animation: fadeIn 0.2s ease-out;
     }
     .modal-card {
-      background: white; border-radius: 1.5rem; max-width: 600px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 1.5rem; margin: 1rem;
+      background: #ffffff;
+      border-radius: 1.5rem;
+      width: 100%; max-width: 640px;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      padding: 1.5rem;
+      animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.25);
     }
-    @media (prefers-color-scheme: dark) {
-      .modal-card { background: #1e293b; }
-    }
-    .bus-image-preview {
-      width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: #e2e8f0;
-    }
-    .quick-add-box {
-      background: #f1f5f9; border-radius: 1rem; padding: 0.75rem; margin-top: 0.5rem;
-    }
-    .dark .quick-add-box { background: #1e293b; }
+    .dark .modal-card { background: #1e293b; }
     
-    /* شاشة تسجيل الدخول */
-    .login-screen {
-      position: fixed; inset: 0; background: #f8fafc; display: flex; align-items: center; justify-content: center; z-index: 2000;
+    /* Badge */
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 0.2rem 0.6rem; border-radius: 9999px;
+      white-space: nowrap;
     }
-    .dark .login-screen { background: #0f172a; }
-    .login-card {
-      background: white; border-radius: 2rem; max-width: 400px; width: 100%; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .dark .badge-blue { background: rgba(59,130,246,0.15); color: #93c5fd; }
+    .badge-purple { background: #ede9fe; color: #6d28d9; }
+    .dark .badge-purple { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .dark .badge-green { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .dark .badge-amber { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    
+    /* Tab pills */
+    .tab-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1.1rem; border-radius: 0.75rem;
+      font-weight: 700; font-size: 0.875rem; cursor: pointer;
+      transition: all 0.2s; border: none;
+      background: transparent; color: #64748b;
     }
-    .dark .login-card { background: #1e293b; }
+    .dark .tab-pill { color: #94a3b8; }
+    .tab-pill:hover { background: #f1f5f9; color: #0f172a; }
+    .dark .tab-pill:hover { background: #334155; color: #f1f5f9; }
+    .tab-pill.active {
+      background: #1e40af; color: white;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.3);
+    }
+    .dark .tab-pill.active { background: #2563eb; }
+    
+    /* FAB */
+    .fab {
+      position: fixed; bottom: 1.25rem; left: 1.25rem;
+      width: 3.5rem; height: 3.5rem; border-radius: 9999px;
+      background: #1e40af; color: white;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 10px 30px rgba(30, 64, 175, 0.4);
+      font-size: 1.25rem; z-index: 50;
+      transition: transform 0.2s;
+    }
+    .fab:active { transform: scale(0.92); }
+    @media (max-width: 640px) { .fab { display: flex; } }
+    
+    /* Bus image */
+    .bus-img {
+      width: 100%; height: 100%; object-fit: cover;
+      background: #e2e8f0;
+    }
+    .dark .bus-img { background: #334155; }
+    
+    /* Quick add */
+    .quick-add-box {
+      background: #f8fafc; border: 1px dashed #cbd5e1;
+      border-radius: 0.875rem; padding: 0.75rem;
+      animation: slideUp 0.2s ease-out;
+    }
+    .dark .quick-add-box { background: #0f172a; border-color: #475569; }
+    
+    /* Hidden utility */
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="p-4 md:p-6">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 min-h-screen antialiased">
 
-  <!-- شاشة تسجيل الدخول (تظهر أولاً) -->
-  <div id="loginScreen" class="login-screen">
-    <div class="login-card">
-      <div class="text-center mb-6">
-        <div class="w-20 h-20 bg-blue-900 rounded-2xl flex items-center justify-center text-amber-400 text-4xl mx-auto mb-4">
-          <i class="fas fa-lock"></i>
+  <!-- ==================== Login Screen ==================== -->
+  <div id="loginScreen" class="fixed inset-0 login-bg z-[2000] flex items-center justify-center p-4">
+    <div class="w-full max-w-md animate-slide-up">
+      <!-- Brand -->
+      <div class="text-center mb-8">
+        <div class="w-20 h-20 brand-gradient rounded-3xl flex items-center justify-center text-amber-400 text-4xl mx-auto mb-5 shadow-xl shadow-blue-900/30 rotate-3">
+          <i class="fas fa-ticket-alt -rotate-3"></i>
         </div>
-        <h2 class="text-2xl font-black text-blue-900 dark:text-white">تسجيل الدخول للوحة التحكم</h2>
-        <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">الرجاء إدخال بريدك الإلكتروني وكلمة المرور</p>
+        <h1 class="text-3xl font-black mb-2">تزكرتي</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">لوحة التحكم الإدارية</p>
       </div>
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="mb-4">
-          <label class="block text-sm font-bold mb-1">البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" required class="w-full p-3 border rounded-xl" placeholder="example@domain.com">
-        </div>
+
+      <!-- Card -->
+      <div class="surface p-6 sm:p-8">
         <div class="mb-6">
-          <label class="block text-sm font-bold mb-1">كلمة المرور</label>
-          <input type="password" id="loginPassword" required class="w-full p-3 border rounded-xl" placeholder="••••••••">
+          <h2 class="text-xl font-black mb-1">أهلاً بعودتك 👋</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">سجّل دخولك للمتابعة</p>
         </div>
-        <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded-xl font-bold hover:bg-blue-950 transition">
-          <i class="fas fa-sign-in-alt ml-1"></i> دخول
-        </button>
-        <div id="loginError" class="text-red-500 text-sm mt-3 text-center hidden"></div>
-      </form>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="form-label">البريد الإلكتروني</label>
+            <div class="relative">
+              <i class="fas fa-envelope absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+              <input type="email" id="loginEmail" required
+                class="form-input pr-10" placeholder="example@domain.com" dir="ltr">
+            </div>
+          </div>
+          <div>
+            <label class="form-label">كلمة المرور</label>
+            <div class="relative">
+              <i class="fas fa-lock absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+              <input type="password" id="loginPassword" required
+                class="form-input pr-10 pl-10" placeholder="••••••••" dir="ltr">
+              <button type="button" onclick="togglePasswordVisibility()"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+                <i id="passwordToggleIcon" class="fas fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="hidden text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl px-3 py-2.5 text-center font-semibold"></div>
+
+          <button type="submit" id="loginBtn" class="btn-primary w-full py-3 text-base mt-2">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>تسجيل الدخول</span>
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-6">
+        © <span id="yearSpan"></span> تزكرتي — جميع الحقوق محفوظة
+      </p>
     </div>
   </div>
 
-  <!-- المحتوى الرئيسي (مخفي حتى تسجيل الدخول) -->
-  <div id="mainContent" style="display: none;">
-    <div class="max-w-7xl mx-auto">
-      <!-- رأس الصفحة -->
-      <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center text-amber-400 text-2xl">
+  <!-- ==================== Main App ==================== -->
+  <div id="mainContent" class="hidden min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 brand-gradient rounded-xl flex items-center justify-center text-amber-400 text-lg shadow-lg shadow-blue-900/20 flex-shrink-0">
             <i class="fas fa-ticket-alt"></i>
           </div>
-          <h1 class="text-3xl font-black text-blue-900 dark:text-white">لوحة تحكم تزكرتي</h1>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-black leading-tight truncate">لوحة تحكم تزكرتي</h1>
+            <p id="userEmailDisplay" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
         </div>
-        <div class="flex gap-2">
-          <span class="text-sm text-gray-500 dark:text-gray-400 self-center ml-2" id="userEmailDisplay"></span>
-          <button onclick="handleLogout()" class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-300 dark:hover:bg-gray-600">
-            <i class="fas fa-sign-out-alt ml-1"></i> تسجيل خروج
-          </button>
-          <button onclick="showAddCityStandalone()" class="bg-amber-400 text-blue-900 px-4 py-2 rounded-xl font-bold text-sm hover:bg-amber-500">
-            <i class="fas fa-city ml-1"></i> إدارة المناطق
-          </button>
-          <button onclick="showAddBusModal()" class="bg-blue-900 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-blue-950">
-            <i class="fas fa-plus-circle ml-1"></i> إضافة رحلة
-          </button>
-        </div>
-      </header>
 
-      <!-- تبويبات -->
-      <div class="flex gap-2 border-b border-gray-200 dark:border-gray-700 mb-6">
-        <button onclick="switchTab('buses')" id="tabBuses" class="px-5 py-2 font-bold text-blue-900 dark:text-amber-400 border-b-2 border-blue-900 dark:border-amber-400">
-          <i class="fas fa-bus ml-1"></i> الرحلات
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" title="تبديل المظهر"
+            class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+            <i id="themeIcon" class="fas fa-moon text-sm"></i>
+          </button>
+          <button onclick="handleLogout()" title="تسجيل خروج"
+            class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 flex items-center justify-center text-red-600 dark:text-red-400 transition">
+            <i class="fas fa-sign-out-alt text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- Page Title & Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black mb-1">نظرة عامة</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">إدارة الرحلات والمناطق بسهولة</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="showAddCityStandalone()" class="btn-ghost flex-1 sm:flex-none">
+            <i class="fas fa-city"></i>
+            <span>إدارة المناطق</span>
+          </button>
+          <button onclick="showAddBusModal()" class="btn-primary flex-1 sm:flex-none">
+            <i class="fas fa-plus"></i>
+            <span>إضافة رحلة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="surface p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/25 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <i class="fas fa-bus"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-black" id="statBuses">0</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">إجمالي الرحلات</p>
+        </div>
+
+        <div class="surface p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/25 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i class="fas fa-city"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-black" id="statCities">0</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">إجمالي المناطق</p>
+        </div>
+
+        <div class="surface p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i class="fas fa-route"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-black" id="statRoutes">0</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">المسارات النشطة</p>
+        </div>
+
+        <div class="surface p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/25 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+          </div>
+          <p class="text-2xl sm:text-3xl font-black" id="statAvgPrice">0</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">متوسط السعر</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-1 sm:gap-2 mb-5 overflow-x-auto pb-1" style="scrollbar-width: none;">
+        <button onclick="switchTab('buses')" id="tabBuses" class="tab-pill active">
+          <i class="fas fa-bus"></i>
+          <span>الرحلات</span>
         </button>
-        <button onclick="switchTab('cities')" id="tabCities" class="px-5 py-2 font-bold text-gray-500 dark:text-gray-400">
-          <i class="fas fa-city ml-1"></i> المناطق
+        <button onclick="switchTab('cities')" id="tabCities" class="tab-pill">
+          <i class="fas fa-city"></i>
+          <span>المناطق</span>
         </button>
       </div>
 
-      <!-- جدول الرحلات -->
+      <!-- === Buses Panel === -->
       <div id="panelBuses">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow overflow-hidden">
+        <!-- Desktop Table -->
+        <div class="hidden lg:block surface overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold">
-                <tr>
-                  <th class="p-4 text-right">الصورة</th>
-                  <th class="p-4 text-right">اسم الباص</th>
+              <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
+                <tr class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wide">
+                  <th class="p-4 text-right">الرحلة</th>
                   <th class="p-4 text-right">النوع</th>
-                  <th class="p-4 text-right">من → إلى</th>
+                  <th class="p-4 text-right">المسار</th>
                   <th class="p-4 text-right">المواعيد</th>
                   <th class="p-4 text-right">السعر</th>
-                  <th class="p-4 text-center">إجراءات</th>
+                  <th class="p-4 text-center w-24">إجراءات</th>
                 </tr>
               </thead>
-              <tbody id="busesTableBody" class="divide-y divide-gray-200 dark:divide-gray-700">
-                <tr><td colspan="7" class="p-6 text-center text-gray-400">جاري تحميل الرحلات...</td></tr>
+              <tbody id="busesTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                <tr><td colspan="6" class="p-10 text-center text-slate-400">
+                  <i class="fas fa-spinner fa-spin text-2xl mb-3 block"></i>
+                  جاري تحميل الرحلات...
+                </td></tr>
               </tbody>
             </table>
           </div>
         </div>
+
+        <!-- Mobile Cards -->
+        <div id="busesCards" class="lg:hidden space-y-3"></div>
       </div>
 
-      <!-- جدول المناطق -->
-      <div id="panelCities" style="display: none;">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow overflow-hidden">
-          <table class="w-full text-sm">
-            <thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold">
-              <tr>
-                <th class="p-4 text-right">اسم المنطقة</th>
-                <th class="p-4 text-right">النوع</th>
-                <th class="p-4 text-center">إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="citiesTableBody" class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr><td colspan="3" class="p-6 text-center text-gray-400">جاري تحميل المناطق...</td></tr>
-            </tbody>
-          </table>
+      <!-- === Cities Panel === -->
+      <div id="panelCities" class="hidden">
+        <div id="citiesList" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FAB -->
+  <button onclick="showAddBusModal()" class="fab" title="إضافة رحلة">
+    <i class="fas fa-plus"></i>
+  </button>
+
+  <!-- ==================== Bus Modal ==================== -->
+  <div id="busModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <!-- Header -->
+      <div class="flex items-start justify-between mb-5 pb-4 border-b border-slate-200 dark:border-slate-700">
+        <div>
+          <h2 id="busModalTitle" class="text-xl font-black">إضافة رحلة جديدة</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">املأ البيانات التالية لحفظ الرحلة</p>
         </div>
+        <button onclick="closeBusModal()" class="w-9 h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 transition">
+          <i class="fas fa-times"></i>
+        </button>
       </div>
-    </div>
 
-    <!-- مودال إضافة / تعديل رحلة -->
-    <div id="busModal" class="modal-overlay" style="display: none;">
-      <div class="modal-card">
-        <h2 id="busModalTitle" class="text-xl font-black mb-4">إضافة رحلة جديدة</h2>
-        <form id="busForm" onsubmit="saveBus(event)">
-          <input type="hidden" id="busId">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1">اسم الباص *</label>
-              <input type="text" id="busName" required class="w-full p-3 border rounded-xl">
+      <form id="busForm" onsubmit="saveBus(event)" class="space-y-4">
+        <input type="hidden" id="busId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">اسم الباص <span class="text-red-500">*</span></label>
+            <input type="text" id="busName" required class="form-input" placeholder="مثال: الأمل">
+          </div>
+          <div>
+            <label class="form-label">نوع الرحلة <span class="text-red-500">*</span></label>
+            <input type="text" id="busType" required class="form-input" placeholder="مثال: VIP / عادي">
+          </div>
+
+          <!-- From -->
+          <div>
+            <label class="form-label">محطة المغادرة <span class="text-red-500">*</span></label>
+            <div class="flex gap-2">
+              <select id="busFrom" required class="form-input flex-1"></select>
+              <button type="button" onclick="toggleQuickAdd('from')"
+                class="w-11 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition flex-shrink-0">
+                <i class="fas fa-plus text-sm"></i>
+              </button>
             </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">النوع *</label>
-              <input type="text" id="busType" required placeholder="مثال: VIP" class="w-full p-3 border rounded-xl">
-            </div>
-            
-            <!-- حقل "من" مع إضافة سريعة -->
-            <div>
-              <label class="block text-xs font-bold mb-1">محطة المغادرة *</label>
-              <div class="flex gap-2">
-                <select id="busFrom" required class="flex-1 p-3 border rounded-xl"></select>
-                <button type="button" onclick="toggleQuickAdd('from')" class="bg-gray-200 dark:bg-gray-700 px-3 rounded-xl text-lg" title="إضافة منطقة سريعة">+</button>
-              </div>
-              <div id="quickAddFrom" class="quick-add-box hidden mt-2">
-                <input type="text" id="quickFromName" placeholder="اسم المنطقة الجديدة" class="w-full p-2 border rounded-lg mb-2">
-                <select id="quickFromType" class="w-full p-2 border rounded-lg mb-2">
-                  <option value="from">مغادرة فقط</option>
-                  <option value="both">مغادرة ووصول</option>
-                </select>
-                <button type="button" onclick="saveQuickCity('from')" class="bg-blue-900 text-white w-full py-2 rounded-lg text-sm">حفظ وإضافة</button>
-              </div>
-            </div>
-            
-            <!-- حقل "إلى" مع إضافة سريعة -->
-            <div>
-              <label class="block text-xs font-bold mb-1">محطة الوصول *</label>
-              <div class="flex gap-2">
-                <select id="busTo" required class="flex-1 p-3 border rounded-xl"></select>
-                <button type="button" onclick="toggleQuickAdd('to')" class="bg-gray-200 dark:bg-gray-700 px-3 rounded-xl text-lg" title="إضافة منطقة سريعة">+</button>
-              </div>
-              <div id="quickAddTo" class="quick-add-box hidden mt-2">
-                <input type="text" id="quickToName" placeholder="اسم المنطقة الجديدة" class="w-full p-2 border rounded-lg mb-2">
-                <select id="quickToType" class="w-full p-2 border rounded-lg mb-2">
-                  <option value="to">وصول فقط</option>
-                  <option value="both">مغادرة ووصول</option>
-                </select>
-                <button type="button" onclick="saveQuickCity('to')" class="bg-blue-900 text-white w-full py-2 rounded-lg text-sm">حفظ وإضافة</button>
-              </div>
-            </div>
-            
-            <!-- وقت المغادرة (12 ساعة) -->
-            <div>
-              <label class="block text-xs font-bold mb-1">وقت المغادرة *</label>
-              <div class="flex gap-1">
-                <select id="depHour" class="w-20 p-3 border rounded-xl">
-                  <!-- 1-12 -->
-                </select>
-                <select id="depMinute" class="w-20 p-3 border rounded-xl">
-                  <option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option>
-                </select>
-                <select id="depPeriod" class="w-20 p-3 border rounded-xl">
-                  <option value="AM">صباحاً</option><option value="PM">مساءً</option>
-                </select>
-              </div>
-            </div>
-            
-            <!-- وقت الوصول (12 ساعة) -->
-            <div>
-              <label class="block text-xs font-bold mb-1">وقت الوصول *</label>
-              <div class="flex gap-1">
-                <select id="arrHour" class="w-20 p-3 border rounded-xl"></select>
-                <select id="arrMinute" class="w-20 p-3 border rounded-xl">
-                  <option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option>
-                </select>
-                <select id="arrPeriod" class="w-20 p-3 border rounded-xl">
-                  <option value="AM">صباحاً</option><option value="PM">مساءً</option>
-                </select>
-              </div>
-            </div>
-            
-            <div>
-              <label class="block text-xs font-bold mb-1">السعر (بالجنيه) *</label>
-              <input type="number" id="busPrice" required class="w-full p-3 border rounded-xl">
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">رابط الصورة</label>
-              <input type="text" id="busImg" placeholder="اختياري" class="w-full p-3 border rounded-xl">
+            <div id="quickAddFrom" class="quick-add-box hidden mt-2 space-y-2">
+              <input type="text" id="quickFromName" placeholder="اسم المنطقة الجديدة" class="form-input text-sm">
+              <select id="quickFromType" class="form-input text-sm">
+                <option value="from">مغادرة فقط</option>
+                <option value="both">مغادرة ووصول</option>
+              </select>
+              <button type="button" onclick="saveQuickCity('from')" class="btn-primary w-full py-2 text-xs">
+                <i class="fas fa-check"></i> حفظ وإضافة
+              </button>
             </div>
           </div>
-          <div class="flex gap-3 mt-6">
-            <button type="button" onclick="closeBusModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 py-3 rounded-xl font-bold">إلغاء</button>
-            <button type="submit" class="flex-1 bg-blue-900 text-white py-3 rounded-xl font-bold">حفظ</button>
-          </div>
-        </form>
-      </div>
-    </div>
 
-    <!-- مودال إدارة المناطق (منفصل) -->
-    <div id="cityManageModal" class="modal-overlay" style="display: none;">
-      <div class="modal-card">
-        <h2 class="text-xl font-black mb-4">إدارة المناطق</h2>
-        <div class="mb-4">
-          <label class="block text-xs font-bold mb-1">اسم المنطقة *</label>
-          <input type="text" id="standaloneCityName" class="w-full p-3 border rounded-xl">
+          <!-- To -->
+          <div>
+            <label class="form-label">محطة الوصول <span class="text-red-500">*</span></label>
+            <div class="flex gap-2">
+              <select id="busTo" required class="form-input flex-1"></select>
+              <button type="button" onclick="toggleQuickAdd('to')"
+                class="w-11 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition flex-shrink-0">
+                <i class="fas fa-plus text-sm"></i>
+              </button>
+            </div>
+            <div id="quickAddTo" class="quick-add-box hidden mt-2 space-y-2">
+              <input type="text" id="quickToName" placeholder="اسم المنطقة الجديدة" class="form-input text-sm">
+              <select id="quickToType" class="form-input text-sm">
+                <option value="to">وصول فقط</option>
+                <option value="both">مغادرة ووصول</option>
+              </select>
+              <button type="button" onclick="saveQuickCity('to')" class="btn-primary w-full py-2 text-xs">
+                <i class="fas fa-check"></i> حفظ وإضافة
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="mb-4">
-          <label class="block text-xs font-bold mb-1">النوع *</label>
-          <select id="standaloneCityType" class="w-full p-3 border rounded-xl">
+
+        <!-- Times -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label"><i class="fas fa-clock text-xs ml-1"></i> وقت المغادرة <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="depHour" class="form-input text-center px-1"></select>
+              <select id="depMinute" class="form-input text-center px-1">
+                <option value="00">00</option><option value="15">15</option>
+                <option value="30">30</option><option value="45">45</option>
+              </select>
+              <select id="depPeriod" class="form-input text-center px-1">
+                <option value="AM">ص</option><option value="PM">م</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="form-label"><i class="fas fa-clock text-xs ml-1"></i> وقت الوصول <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="arrHour" class="form-input text-center px-1"></select>
+              <select id="arrMinute" class="form-input text-center px-1">
+                <option value="00">00</option><option value="15">15</option>
+                <option value="30">30</option><option value="45">45</option>
+              </select>
+              <select id="arrPeriod" class="form-input text-center px-1">
+                <option value="AM">ص</option><option value="PM">م</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">السعر (جنيه سوداني) <span class="text-red-500">*</span></label>
+            <input type="number" id="busPrice" required min="0" class="form-input" placeholder="0" dir="ltr">
+          </div>
+          <div>
+            <label class="form-label">رابط الصورة <span class="text-slate-400 font-normal">(اختياري)</span></label>
+            <input type="text" id="busImg" class="form-input" placeholder="https://..." dir="ltr">
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <button type="button" onclick="closeBusModal()" class="btn-ghost flex-1 py-3">إلغاء</button>
+          <button type="submit" class="btn-primary flex-1 py-3">
+            <i class="fas fa-check"></i> حفظ الرحلة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Cities Manage Modal ==================== -->
+  <div id="cityManageModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="flex items-start justify-between mb-5 pb-4 border-b border-slate-200 dark:border-slate-700">
+        <div>
+          <h2 class="text-xl font-black">إدارة المناطق</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">أضف أو احذف مناطق الرحلات</p>
+        </div>
+        <button onclick="closeCityManageModal()" class="w-9 h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 transition">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); saveStandaloneCity();" class="space-y-3 mb-5">
+        <div>
+          <label class="form-label">اسم المنطقة <span class="text-red-500">*</span></label>
+          <input type="text" id="standaloneCityName" class="form-input" placeholder="مثال: الخرطوم">
+        </div>
+        <div>
+          <label class="form-label">نوع المنطقة <span class="text-red-500">*</span></label>
+          <select id="standaloneCityType" class="form-input">
             <option value="both">مغادرة ووصول</option>
             <option value="from">مغادرة فقط</option>
             <option value="to">وصول فقط</option>
           </select>
         </div>
-        <div class="flex gap-3">
-          <button type="button" onclick="closeCityManageModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 py-3 rounded-xl font-bold">إلغاء</button>
-          <button type="button" onclick="saveStandaloneCity()" class="flex-1 bg-blue-900 text-white py-3 rounded-xl font-bold">إضافة</button>
-        </div>
-        <hr class="my-4 border-gray-200 dark:border-gray-700">
-        <h3 class="font-bold mb-2">المناطق الحالية</h3>
-        <div id="cityListMini" class="max-h-60 overflow-y-auto space-y-2">
-          <!-- قائمة مصغرة -->
-        </div>
+        <button type="submit" class="btn-primary w-full py-2.5">
+          <i class="fas fa-plus"></i> إضافة المنطقة
+        </button>
+      </form>
+
+      <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
+        <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+          <i class="fas fa-list text-slate-400"></i>
+          المناطق الحالية
+          <span id="cityCountBadge" class="badge badge-blue">0</span>
+        </h3>
+        <div id="cityListMini" class="max-h-64 overflow-y-auto space-y-2 -mx-1 px-1"></div>
       </div>
     </div>
   </div>
 
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[3000] flex flex-col gap-2 items-end pointer-events-none"></div>
+
   <script>
-    // ==================== تكوين Firebase ====================
+    // ==================== Firebase ====================
     const firebaseConfig = {
       apiKey: "AIzaSyCqhawEguWOGyIOPjMdeSLcc454VKxZIpo",
       authDomain: "buses-2e2d0.firebaseapp.com",
@@ -303,236 +612,335 @@
       appId: "1:379904295972:web:b84e9a9c9aab853469c4b1",
       measurementId: "G-Z0XJ4TPPBT"
     };
-
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
 
-    // ===== ضبط Persistence على NONE لمنع تذكر الجلسة =====
     auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
-      .then(() => console.log("✅ تم ضبط الجلسة على NONE (لا تذكر)"))
-      .catch(e => console.error("❌ خطأ في ضبط persistence:", e));
+      .catch(e => console.error("persistence error:", e));
 
     let allCities = [];
+    let allBuses = [];
 
-    // ==================== دوال مساعدة للوقت ====================
-    function convert24To12(time24) {
-      if (!time24) return { hour: 12, minute: '00', period: 'AM' };
-      const [hour24, minute] = time24.split(':').map(Number);
-      const period = hour24 >= 12 ? 'PM' : 'AM';
-      let hour12 = hour24 % 12;
-      if (hour12 === 0) hour12 = 12;
-      return { hour: hour12, minute: minute.toString().padStart(2, '0'), period };
+    // ==================== Theme ====================
+    (function initTheme() {
+      const saved = localStorage.getItem('theme') || 'light';
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      updateThemeIcon();
+    })();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.add('theme-transitioning');
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      updateThemeIcon();
+      setTimeout(() => html.classList.remove('theme-transitioning'), 320);
     }
 
-    function convert12To24(hour12, minute, period) {
-      let hour24 = parseInt(hour12);
-      if (period === 'PM' && hour24 !== 12) hour24 += 12;
-      if (period === 'AM' && hour24 === 12) hour24 = 0;
-      return `${hour24.toString().padStart(2, '0')}:${minute}`;
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = isDark ? 'fas fa-sun text-sm' : 'fas fa-moon text-sm';
     }
 
-    function populateHourSelect(selectElement) {
-      selectElement.innerHTML = '';
-      for (let i = 1; i <= 12; i++) {
-        const option = document.createElement('option');
-        option.value = i;
-        option.textContent = i;
-        selectElement.appendChild(option);
+    // ==================== Toast ====================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+      toast.className = `toast toast-${type} pointer-events-auto`;
+      toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'fadeIn 0.2s reverse';
+        setTimeout(() => toast.remove(), 200);
+      }, 3200);
+    }
+
+    // ==================== Password visibility ====================
+    function togglePasswordVisibility() {
+      const input = document.getElementById('loginPassword');
+      const icon = document.getElementById('passwordToggleIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye text-sm';
       }
     }
 
-    // ==================== دالة تسجيل الدخول ====================
+    // ==================== Time helpers ====================
+    function convert24To12(time24) {
+      if (!time24) return { hour: 12, minute: '00', period: 'AM' };
+      const [h, m] = time24.split(':').map(Number);
+      const period = h >= 12 ? 'PM' : 'AM';
+      let hour12 = h % 12; if (hour12 === 0) hour12 = 12;
+      return { hour: hour12, minute: String(m).padStart(2, '0'), period };
+    }
+    function convert12To24(hour12, minute, period) {
+      let h = parseInt(hour12);
+      if (period === 'PM' && h !== 12) h += 12;
+      if (period === 'AM' && h === 12) h = 0;
+      return `${String(h).padStart(2, '0')}:${minute}`;
+    }
+    function populateHourSelect(sel) {
+      if (!sel) return;
+      sel.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const o = document.createElement('option');
+        o.value = i; o.textContent = i; sel.appendChild(o);
+      }
+    }
+    function fmtTime(t24) {
+      const t = convert24To12(t24);
+      return `${t.hour}:${t.minute} ${t.period === 'AM' ? 'ص' : 'م'}`;
+    }
+
+    // ==================== Auth ====================
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
       const errorDiv = document.getElementById('loginError');
-      
+      const btn = document.getElementById('loginBtn');
+      errorDiv.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري الدخول...</span>';
       try {
-        // لم نعد بحاجة لاستدعاء setPersistence هنا لأننا ضبطناها مسبقاً إلى NONE
         await auth.signInWithEmailAndPassword(email, password);
-      } catch (error) {
-        console.error('خطأ تسجيل الدخول:', error);
+      } catch (err) {
         errorDiv.textContent = 'فشل تسجيل الدخول. تأكد من البريد وكلمة المرور.';
         errorDiv.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>تسجيل الدخول</span>';
       }
     }
 
     async function handleLogout() {
-      try {
-        await auth.signOut();
-      } catch (error) {
-        console.error('خطأ تسجيل الخروج:', error);
-      }
+      try { await auth.signOut(); }
+      catch (e) { console.error(e); showToast('حدث خطأ عند الخروج', 'error'); }
     }
 
     auth.onAuthStateChanged(user => {
       const loginScreen = document.getElementById('loginScreen');
       const mainContent = document.getElementById('mainContent');
       const userEmailDisplay = document.getElementById('userEmailDisplay');
-      
+
       if (user) {
-        // يوجد مستخدم مسجل دخوله حالياً (داخل الجلسة الحالية)
-        loginScreen.style.display = 'none';
-        mainContent.style.display = 'block';
+        loginScreen.classList.add('hidden');
+        mainContent.classList.remove('hidden');
         if (userEmailDisplay) userEmailDisplay.textContent = user.email;
-        loadAllCities();
-        loadBusesTable();
-        // ملء قوائم الساعات
         populateHourSelect(document.getElementById('depHour'));
         populateHourSelect(document.getElementById('arrHour'));
+        loadAllData();
       } else {
-        // لا يوجد مستخدم، إظهار شاشة الدخول
-        loginScreen.style.display = 'flex';
-        mainContent.style.display = 'none';
+        loginScreen.classList.remove('hidden');
+        mainContent.classList.add('hidden');
         document.getElementById('loginForm').reset();
         document.getElementById('loginError').classList.add('hidden');
       }
     });
 
-    // ==================== تحميل البيانات ====================
+    // ==================== Data Loading ====================
+    async function loadAllData() {
+      await Promise.all([loadAllCities(), loadBusesTable()]);
+    }
+
     async function loadAllCities() {
       try {
-        const snap = await db.collection("cities").get();
+        const snap = await db.collection('cities').get();
         allCities = [];
         snap.forEach(doc => allCities.push({ id: doc.id, ...doc.data() }));
         populateBusSelects();
         renderCityMiniList();
-      } catch (e) {
-        console.error(e);
-      }
+        document.getElementById('statCities').textContent = allCities.length;
+      } catch (e) { console.error(e); }
     }
 
     function populateBusSelects() {
-      const fromSelect = document.getElementById('busFrom');
-      const toSelect = document.getElementById('busTo');
-      if (!fromSelect || !toSelect) return;
-      
-      const fromCities = allCities.filter(c => c.type === 'from' || c.type === 'both');
-      const toCities = allCities.filter(c => c.type === 'to' || c.type === 'both');
-      
-      fromSelect.innerHTML = fromCities.length ? fromCities.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">لا توجد مناطق</option>';
-      toSelect.innerHTML = toCities.length ? toCities.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">لا توجد مناطق</option>';
+      const fromSel = document.getElementById('busFrom');
+      const toSel = document.getElementById('busTo');
+      if (!fromSel || !toSel) return;
+      const froms = allCities.filter(c => c.type === 'from' || c.type === 'both');
+      const tos = allCities.filter(c => c.type === 'to' || c.type === 'both');
+      fromSel.innerHTML = froms.length ? froms.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">لا توجد مناطق</option>';
+      toSel.innerHTML = tos.length ? tos.map(c => `<option value="${c.name}">${c.name}</option>`).join('') : '<option value="">لا توجد مناطق</option>';
+    }
+
+    function cityTypeBadge(type) {
+      if (type === 'both') return '<span class="badge badge-green">مغادرة ووصول</span>';
+      if (type === 'from') return '<span class="badge badge-blue">مغادرة فقط</span>';
+      return '<span class="badge badge-purple">وصول فقط</span>';
     }
 
     function renderCityMiniList() {
-      const container = document.getElementById('cityListMini');
-      if (!container) return;
-      if (allCities.length === 0) {
-        container.innerHTML = '<div class="text-gray-400 text-sm">لا توجد مناطق</div>';
+      const list = document.getElementById('cityListMini');
+      const badge = document.getElementById('cityCountBadge');
+      if (!list) return;
+      if (badge) badge.textContent = allCities.length;
+      if (!allCities.length) {
+        list.innerHTML = `
+          <div class="text-center py-6 text-slate-400 text-sm">
+            <i class="fas fa-inbox text-2xl mb-2 block"></i>
+            لا توجد مناطق مضافة
+          </div>`;
         return;
       }
-      container.innerHTML = allCities.map(city => `
-        <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
-          <span><span class="font-bold">${city.name}</span> <span class="text-xs text-gray-500">(${city.type === 'both' ? 'مغادرة ووصول' : city.type === 'from' ? 'مغادرة' : 'وصول'})</span></span>
-          <button onclick="deleteCity('${city.id}')" class="text-red-500"><i class="fas fa-trash"></i></button>
+      list.innerHTML = allCities.map(city => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 flex-shrink-0">
+              <i class="fas fa-map-marker-alt text-xs"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${city.name}</p>
+              <div class="mt-0.5">${cityTypeBadge(city.type)}</div>
+            </div>
+          </div>
+          <button onclick="deleteCity('${city.id}')" class="w-8 h-8 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500 flex items-center justify-center flex-shrink-0 transition">
+            <i class="fas fa-trash text-xs"></i>
+          </button>
         </div>
       `).join('');
     }
 
-    // ==================== التبويبات ====================
+    // ==================== Tabs ====================
     function switchTab(tab) {
-      document.getElementById('panelBuses').style.display = tab === 'buses' ? 'block' : 'none';
-      document.getElementById('panelCities').style.display = tab === 'cities' ? 'block' : 'none';
-      
-      document.getElementById('tabBuses').className = tab === 'buses' 
-        ? 'px-5 py-2 font-bold text-blue-900 dark:text-amber-400 border-b-2 border-blue-900 dark:border-amber-400'
-        : 'px-5 py-2 font-bold text-gray-500 dark:text-gray-400';
-      document.getElementById('tabCities').className = tab === 'cities' 
-        ? 'px-5 py-2 font-bold text-blue-900 dark:text-amber-400 border-b-2 border-blue-900 dark:border-amber-400'
-        : 'px-5 py-2 font-bold text-gray-500 dark:text-gray-400';
-      
-      if (tab === 'cities') loadCitiesTable();
+      document.getElementById('panelBuses').classList.toggle('hidden', tab !== 'buses');
+      document.getElementById('panelCities').classList.toggle('hidden', tab !== 'cities');
+      document.getElementById('tabBuses').classList.toggle('active', tab === 'buses');
+      document.getElementById('tabCities').classList.toggle('active', tab === 'cities');
+      if (tab === 'cities') loadCitiesGrid();
       else loadBusesTable();
     }
 
-    // ==================== جدول المناطق ====================
-    async function loadCitiesTable() {
-      const tbody = document.getElementById('citiesTableBody');
-      try {
-        const snap = await db.collection("cities").get();
-        const cities = [];
-        snap.forEach(doc => cities.push({ id: doc.id, ...doc.data() }));
-        allCities = cities;
-        
-        if (cities.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-gray-400">لا توجد مناطق مضافة</td></tr>`;
-          return;
-        }
-        
-        tbody.innerHTML = cities.map(city => `
-          <tr>
-            <td class="p-4 font-bold">${city.name}</td>
-            <td class="p-4">
-              <span class="px-2 py-1 rounded-full text-xs font-bold 
-                ${city.type === 'both' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 
-                  city.type === 'from' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' : 
-                  'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'}">
-                ${city.type === 'both' ? 'مغادرة ووصول' : city.type === 'from' ? 'مغادرة فقط' : 'وصول فقط'}
-              </span>
-            </td>
-            <td class="p-4 text-center">
-              <button onclick="deleteCity('${city.id}')" class="text-red-500 hover:text-red-700 p-2">
-                <i class="fas fa-trash"></i>
-              </button>
-            </td>
-          </tr>
-        `).join('');
-        populateBusSelects();
-      } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-red-500">خطأ في التحميل</td></tr>`;
-      }
-    }
-
-    // ==================== جدول الرحلات ====================
+    // ==================== Buses ====================
     async function loadBusesTable() {
       const tbody = document.getElementById('busesTableBody');
+      const cards = document.getElementById('busesCards');
       try {
-        const snap = await db.collection("buses").get();
-        const buses = [];
-        snap.forEach(doc => buses.push({ id: doc.id, ...doc.data() }));
-        
-        if (buses.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-gray-400">لا توجد رحلات مضافة</td></tr>`;
-          return;
-        }
-        
-        tbody.innerHTML = buses.map(bus => {
-          const dep12 = convert24To12(bus.depTime);
-          const arr12 = convert24To12(bus.arrTime);
-          const depTimeDisplay = `${dep12.hour}:${dep12.minute} ${dep12.period === 'AM' ? 'ص' : 'م'}`;
-          const arrTimeDisplay = `${arr12.hour}:${arr12.minute} ${arr12.period === 'AM' ? 'ص' : 'م'}`;
-          
-          return `
-          <tr>
-            <td class="p-2">
-              <img src="${bus.img || 'https://images.pexels.com/photos/2790386/pexels-photo-2790386.jpeg?auto=compress&cs=tinysrgb&w=600'}" 
-                   class="bus-image-preview w-16 h-16 rounded-xl object-cover bg-gray-200">
-            </td>
-            <td class="p-4 font-bold">${bus.name || '-'}</td>
-            <td class="p-4">${bus.type || '-'}</td>
-            <td class="p-4">${bus.from || '-'} → ${bus.to || '-'}</td>
-            <td class="p-4">${depTimeDisplay} - ${arrTimeDisplay}</td>
-            <td class="p-4 font-bold">${(bus.price || 0).toLocaleString()} ج.س</td>
-            <td class="p-4">
-              <div class="flex gap-2 justify-center">
-                <button onclick="editBus('${bus.id}')" class="text-amber-500 hover:text-amber-700 p-2" title="تعديل">
-                  <i class="fas fa-edit"></i>
-                </button>
-                <button onclick="deleteBus('${bus.id}')" class="text-red-500 hover:text-red-700 p-2" title="حذف">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `}).join('');
+        const snap = await db.collection('buses').get();
+        allBuses = [];
+        snap.forEach(doc => allBuses.push({ id: doc.id, ...doc.data() }));
+        updateStats();
+        renderBuses();
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500">خطأ في التحميل</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-red-500"><i class="fas fa-exclamation-triangle text-2xl mb-2 block"></i>خطأ في التحميل</td></tr>`;
+        cards.innerHTML = `<div class="surface p-8 text-center text-red-500">خطأ في التحميل</div>`;
       }
     }
 
-    // ==================== إدارة الرحلات ====================
+    function updateStats() {
+      document.getElementById('statBuses').textContent = allBuses.length;
+      const routes = new Set(allBuses.map(b => `${b.from}→${b.to}`));
+      document.getElementById('statRoutes').textContent = routes.size;
+      const avg = allBuses.length
+        ? Math.round(allBuses.reduce((s, b) => s + (Number(b.price) || 0), 0) / allBuses.length)
+        : 0;
+      document.getElementById('statAvgPrice').textContent = avg.toLocaleString('en-US');
+    }
+
+    function renderBuses() {
+      const tbody = document.getElementById('busesTableBody');
+      const cards = document.getElementById('busesCards');
+
+      if (!allBuses.length) {
+        const empty = `
+          <div class="text-center py-10 text-slate-400">
+            <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
+              <i class="fas fa-bus text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-600 dark:text-slate-300 mb-1">لا توجد رحلات</h3>
+            <p class="text-sm mb-4">ابدأ بإضافة أول رحلة الآن</p>
+            <button onclick="showAddBusModal()" class="btn-primary">
+              <i class="fas fa-plus"></i> إضافة رحلة
+            </button>
+          </div>`;
+        tbody.innerHTML = `<tr><td colspan="6">${empty}</td></tr>`;
+        cards.innerHTML = `<div class="surface">${empty}</div>`;
+        return;
+      }
+
+      const img = b => b.img || 'https://images.pexels.com/photos/2790386/pexels-photo-2790386.jpeg?auto=compress&cs=tinysrgb&w=600';
+
+      // Desktop table
+      tbody.innerHTML = allBuses.map(bus => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-slate-200 dark:bg-slate-700">
+                <img src="${img(bus)}" class="bus-img" alt="">
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold truncate">${bus.name || '-'}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${bus.from || '-'} → ${bus.to || '-'}</p>
+              </div>
+            </div>
+          </td>
+          <td class="p-4"><span class="badge badge-amber">${bus.type || '-'}</span></td>
+          <td class="p-4 text-slate-600 dark:text-slate-300 font-medium">${bus.from || '-'} → ${bus.to || '-'}</td>
+          <td class="p-4">
+            <div class="text-xs space-y-0.5">
+              <div><i class="fas fa-plane-departure text-emerald-500 ml-1"></i>${fmtTime(bus.depTime)}</div>
+              <div><i class="fas fa-plane-arrival text-blue-500 ml-1"></i>${fmtTime(bus.arrTime)}</div>
+            </div>
+          </td>
+          <td class="p-4 font-black text-slate-800 dark:text-white">${Number(bus.price || 0).toLocaleString()}<span class="text-xs font-semibold text-slate-500 mr-1">ج.س</span></td>
+          <td class="p-4">
+            <div class="flex gap-1 justify-center">
+              <button onclick="editBus('${bus.id}')" class="w-8 h-8 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 flex items-center justify-center transition" title="تعديل">
+                <i class="fas fa-edit text-xs"></i>
+              </button>
+              <button onclick="deleteBus('${bus.id}')" class="w-8 h-8 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500 flex items-center justify-center transition" title="حذف">
+                <i class="fas fa-trash text-xs"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Mobile cards
+      cards.innerHTML = allBuses.map(bus => `
+        <div class="surface p-3 animate-fade-in">
+          <div class="flex gap-3">
+            <div class="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-slate-200 dark:bg-slate-700">
+              <img src="${img(bus)}" class="bus-img" alt="">
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold truncate">${bus.name || '-'}</h3>
+                <span class="badge badge-amber flex-shrink-0">${bus.type || '-'}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <i class="fas fa-route ml-1"></i>${bus.from || '-'} → ${bus.to || '-'}
+              </p>
+              <div class="flex items-center justify-between mt-2">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  <i class="fas fa-clock ml-1"></i>${fmtTime(bus.depTime)} - ${fmtTime(bus.arrTime)}
+                </div>
+                <div class="font-black text-blue-800 dark:text-blue-400 text-sm">
+                  ${Number(bus.price || 0).toLocaleString()}<span class="text-[10px] mr-0.5">ج.س</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
+            <button onclick="editBus('${bus.id}')" class="flex-1 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+              <i class="fas fa-edit"></i> تعديل
+            </button>
+            <button onclick="deleteBus('${bus.id}')" class="flex-1 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-red-100 dark:hover:bg-red-900/40 transition">
+              <i class="fas fa-trash"></i> حذف
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== Bus Modal ====================
     function showAddBusModal() {
       document.getElementById('busModalTitle').innerText = 'إضافة رحلة جديدة';
       document.getElementById('busId').value = '';
@@ -542,31 +950,27 @@
       document.getElementById('busImg').value = '';
       document.getElementById('quickAddFrom').classList.add('hidden');
       document.getElementById('quickAddTo').classList.add('hidden');
-      
-      // تعيين وقت افتراضي 08:00 صباحاً
       document.getElementById('depHour').value = 8;
       document.getElementById('depMinute').value = '00';
       document.getElementById('depPeriod').value = 'AM';
       document.getElementById('arrHour').value = 2;
       document.getElementById('arrMinute').value = '00';
       document.getElementById('arrPeriod').value = 'PM';
-      
+
       if (allCities.length) {
-        const fromCities = allCities.filter(c => c.type === 'from' || c.type === 'both');
-        const toCities = allCities.filter(c => c.type === 'to' || c.type === 'both');
-        if (fromCities.length) document.getElementById('busFrom').value = fromCities[0].name;
-        if (toCities.length) document.getElementById('busTo').value = toCities[0].name;
+        const froms = allCities.filter(c => c.type === 'from' || c.type === 'both');
+        const tos = allCities.filter(c => c.type === 'to' || c.type === 'both');
+        if (froms.length) document.getElementById('busFrom').value = froms[0].name;
+        if (tos.length) document.getElementById('busTo').value = tos[0].name;
       }
-      
-      document.getElementById('busModal').style.display = 'flex';
+      document.getElementById('busModal').classList.remove('hidden');
     }
 
     async function editBus(id) {
       try {
-        const doc = await db.collection("buses").doc(id).get();
-        if (!doc.exists) return alert('الرحلة غير موجودة');
+        const doc = await db.collection('buses').doc(id).get();
+        if (!doc.exists) return showToast('الرحلة غير موجودة', 'error');
         const bus = doc.data();
-        
         document.getElementById('busModalTitle').innerText = 'تعديل الرحلة';
         document.getElementById('busId').value = id;
         document.getElementById('busName').value = bus.name || '';
@@ -575,30 +979,27 @@
         document.getElementById('busTo').value = bus.to || '';
         document.getElementById('busPrice').value = bus.price || '';
         document.getElementById('busImg').value = bus.img || '';
-        
-        const dep12 = convert24To12(bus.depTime);
-        document.getElementById('depHour').value = dep12.hour;
-        document.getElementById('depMinute').value = dep12.minute;
-        document.getElementById('depPeriod').value = dep12.period;
-        
-        const arr12 = convert24To12(bus.arrTime);
-        document.getElementById('arrHour').value = arr12.hour;
-        document.getElementById('arrMinute').value = arr12.minute;
-        document.getElementById('arrPeriod').value = arr12.period;
-        
+
+        const dep = convert24To12(bus.depTime);
+        document.getElementById('depHour').value = dep.hour;
+        document.getElementById('depMinute').value = dep.minute;
+        document.getElementById('depPeriod').value = dep.period;
+        const arr = convert24To12(bus.arrTime);
+        document.getElementById('arrHour').value = arr.hour;
+        document.getElementById('arrMinute').value = arr.minute;
+        document.getElementById('arrPeriod').value = arr.period;
+
         document.getElementById('quickAddFrom').classList.add('hidden');
         document.getElementById('quickAddTo').classList.add('hidden');
-        
-        document.getElementById('busModal').style.display = 'flex';
+        document.getElementById('busModal').classList.remove('hidden');
       } catch (e) {
-        alert('خطأ في تحميل بيانات الرحلة');
+        showToast('خطأ في تحميل بيانات الرحلة', 'error');
       }
     }
 
     async function saveBus(e) {
       e.preventDefault();
       const id = document.getElementById('busId').value;
-      
       const depTime24 = convert12To24(
         document.getElementById('depHour').value,
         document.getElementById('depMinute').value,
@@ -609,7 +1010,6 @@
         document.getElementById('arrMinute').value,
         document.getElementById('arrPeriod').value
       );
-      
       const data = {
         name: document.getElementById('busName').value.trim(),
         type: document.getElementById('busType').value.trim(),
@@ -617,34 +1017,38 @@
         to: document.getElementById('busTo').value,
         depTime: depTime24,
         arrTime: arrTime24,
-        price: parseInt(document.getElementById('busPrice').value),
+        price: parseInt(document.getElementById('busPrice').value) || 0,
         img: document.getElementById('busImg').value.trim() || 'https://images.pexels.com/photos/2790386/pexels-photo-2790386.jpeg?auto=compress&cs=tinysrgb&w=600'
       };
-      
       try {
         if (id) {
-          await db.collection("buses").doc(id).update(data);
+          await db.collection('buses').doc(id).update(data);
+          showToast('تم تحديث الرحلة بنجاح');
         } else {
-          await db.collection("buses").add(data);
+          await db.collection('buses').add(data);
+          showToast('تمت إضافة الرحلة بنجاح');
         }
         closeBusModal();
         loadBusesTable();
       } catch (e) {
-        alert('خطأ في حفظ الرحلة: ' + e.message);
+        showToast('خطأ في حفظ الرحلة: ' + e.message, 'error');
       }
     }
 
     async function deleteBus(id) {
       if (!confirm('هل أنت متأكد من حذف هذه الرحلة؟')) return;
-      await db.collection("buses").doc(id).delete();
-      loadBusesTable();
+      try {
+        await db.collection('buses').doc(id).delete();
+        showToast('تم حذف الرحلة');
+        loadBusesTable();
+      } catch (e) { showToast('خطأ في الحذف', 'error'); }
     }
 
     function closeBusModal() {
-      document.getElementById('busModal').style.display = 'none';
+      document.getElementById('busModal').classList.add('hidden');
     }
 
-    // ==================== إضافة سريعة للمناطق ====================
+    // ==================== Quick City ====================
     function toggleQuickAdd(type) {
       const box = document.getElementById(`quickAdd${type === 'from' ? 'From' : 'To'}`);
       box.classList.toggle('hidden');
@@ -655,79 +1059,113 @@
       const typeSelect = document.getElementById(`quick${type === 'from' ? 'From' : 'To'}Type`);
       const name = nameInput.value.trim();
       const cityType = typeSelect.value;
-      
-      if (!name) return alert('الرجاء إدخال اسم المنطقة');
-      
+      if (!name) return showToast('الرجاء إدخال اسم المنطقة', 'error');
       try {
-        await db.collection("cities").add({ name, type: cityType });
+        await db.collection('cities').add({ name, type: cityType });
         nameInput.value = '';
         document.getElementById(`quickAdd${type === 'from' ? 'From' : 'To'}`).classList.add('hidden');
         await loadAllCities();
-        const select = document.getElementById(`bus${type === 'from' ? 'From' : 'To'}`);
-        select.value = name;
-        if (document.getElementById('panelCities').style.display !== 'none') {
-          loadCitiesTable();
+        const sel = document.getElementById(`bus${type === 'from' ? 'From' : 'To'}`);
+        sel.value = name;
+        if (!document.getElementById('panelCities').classList.contains('hidden')) loadCitiesGrid();
+        showToast('تمت إضافة المنطقة');
+      } catch (e) { showToast('خطأ في إضافة المنطقة', 'error'); }
+    }
+
+    // ==================== Cities Grid ====================
+    async function loadCitiesGrid() {
+      const container = document.getElementById('citiesList');
+      try {
+        const snap = await db.collection('cities').get();
+        allCities = [];
+        snap.forEach(doc => allCities.push({ id: doc.id, ...doc.data() }));
+        document.getElementById('statCities').textContent = allCities.length;
+        renderCityMiniList();
+
+        if (!allCities.length) {
+          container.innerHTML = `
+            <div class="col-span-full surface p-10 text-center text-slate-400">
+              <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
+                <i class="fas fa-city text-2xl"></i>
+              </div>
+              <h3 class="font-bold text-slate-600 dark:text-slate-300 mb-1">لا توجد مناطق</h3>
+              <p class="text-sm mb-4">أضف مناطق لتبدأ بإضافة الرحلات</p>
+              <button onclick="showAddCityStandalone()" class="btn-primary">
+                <i class="fas fa-plus"></i> إضافة منطقة
+              </button>
+            </div>`;
+          return;
         }
+
+        container.innerHTML = allCities.map(city => `
+          <div class="surface p-4 flex items-center justify-between gap-3 animate-fade-in">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 flex-shrink-0">
+                <i class="fas fa-map-marker-alt"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold truncate">${city.name}</p>
+                <div class="mt-1">${cityTypeBadge(city.type)}</div>
+              </div>
+            </div>
+            <button onclick="deleteCity('${city.id}')" class="w-9 h-9 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500 flex items-center justify-center flex-shrink-0 transition">
+              <i class="fas fa-trash text-sm"></i>
+            </button>
+          </div>
+        `).join('');
       } catch (e) {
-        alert('خطأ في إضافة المنطقة');
+        container.innerHTML = `<div class="col-span-full surface p-8 text-center text-red-500">خطأ في التحميل</div>`;
       }
     }
 
-    // ==================== إدارة منفصلة للمناطق ====================
+    // ==================== Cities Manage Modal ====================
     function showAddCityStandalone() {
       document.getElementById('standaloneCityName').value = '';
       document.getElementById('standaloneCityType').value = 'both';
       renderCityMiniList();
-      document.getElementById('cityManageModal').style.display = 'flex';
+      document.getElementById('cityManageModal').classList.remove('hidden');
     }
 
     function closeCityManageModal() {
-      document.getElementById('cityManageModal').style.display = 'none';
+      document.getElementById('cityManageModal').classList.add('hidden');
     }
 
     async function saveStandaloneCity() {
       const name = document.getElementById('standaloneCityName').value.trim();
       const type = document.getElementById('standaloneCityType').value;
-      if (!name) return alert('الرجاء إدخال اسم المنطقة');
+      if (!name) return showToast('الرجاء إدخال اسم المنطقة', 'error');
       try {
-        await db.collection("cities").add({ name, type });
+        await db.collection('cities').add({ name, type });
         document.getElementById('standaloneCityName').value = '';
         await loadAllCities();
         renderCityMiniList();
-        if (document.getElementById('panelCities').style.display !== 'none') {
-          loadCitiesTable();
-        }
-      } catch (e) {
-        alert('خطأ في الحفظ');
-      }
+        if (!document.getElementById('panelCities').classList.contains('hidden')) loadCitiesGrid();
+        showToast('تمت إضافة المنطقة');
+      } catch (e) { showToast('خطأ في الحفظ', 'error'); }
     }
 
     async function deleteCity(id) {
       if (!confirm('حذف المنطقة؟ قد يؤثر على الرحلات المرتبطة.')) return;
-      await db.collection("cities").doc(id).delete();
-      await loadAllCities();
-      if (document.getElementById('panelCities').style.display !== 'none') {
-        loadCitiesTable();
-      }
-      renderCityMiniList();
-      loadBusesTable();
+      try {
+        await db.collection('cities').doc(id).delete();
+        await loadAllCities();
+        if (!document.getElementById('panelCities').classList.contains('hidden')) loadCitiesGrid();
+        renderCityMiniList();
+        loadBusesTable();
+        showToast('تم حذف المنطقة');
+      } catch (e) { showToast('خطأ في الحذف', 'error'); }
     }
 
-    // ==================== تعريض الدوال ====================
-    window.switchTab = switchTab;
-    window.showAddBusModal = showAddBusModal;
-    window.editBus = editBus;
-    window.deleteBus = deleteBus;
-    window.closeBusModal = closeBusModal;
-    window.saveBus = saveBus;
-    window.toggleQuickAdd = toggleQuickAdd;
-    window.saveQuickCity = saveQuickCity;
-    window.showAddCityStandalone = showAddCityStandalone;
-    window.closeCityManageModal = closeCityManageModal;
-    window.saveStandaloneCity = saveStandaloneCity;
-    window.deleteCity = deleteCity;
-    window.handleLogin = handleLogin;
-    window.handleLogout = handleLogout;
+    // ==================== Init ====================
+    document.getElementById('yearSpan').textContent = new Date().getFullYear();
+
+    // Export to window
+    Object.assign(window, {
+      switchTab, showAddBusModal, editBus, deleteBus, closeBusModal, saveBus,
+      toggleQuickAdd, saveQuickCity, showAddCityStandalone, closeCityManageModal,
+      saveStandaloneCity, deleteCity, handleLogin, handleLogout, toggleTheme,
+      togglePasswordVisibility
+    });
   </script>
 </body>
 </html>
